@@ -4,6 +4,7 @@ import { getUserViaToken } from "./utils/get-user-via-token";
 import { isValidInternalRedirect } from "./utils/is-valid-internal-redirect";
 import { parse } from "./utils/parse";
 import {
+  partnersMarketplaceRedirects,
   partnersProgramRedirects,
   partnersRedirect,
 } from "./utils/partners-redirect";
@@ -45,6 +46,11 @@ export async function PartnersMiddleware(req: NextRequest) {
         status: 301,
       },
     );
+  } else if (partnersMarketplaceRedirects(path, searchParamsObj)) {
+    const destination = partnersMarketplaceRedirects(path, searchParamsObj)!;
+    return NextResponse.redirect(new URL(destination, req.url), {
+      status: 301,
+    });
   } else if (!user && isAuthenticatedPath) {
     if (path.startsWith("/programs/")) {
       const programSlug = path.split("/")[2];
