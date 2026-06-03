@@ -3,7 +3,8 @@ import { parseRequestBody } from "@/lib/api/utils";
 import { withWorkspace } from "@/lib/auth";
 import { stripeIntegrationSettingsSchema } from "@/lib/integrations/stripe/schema";
 import { prisma } from "@dub/prisma";
-import { STRIPE_INTEGRATION_ID } from "@dub/utils";
+import { WorkspaceEnvironment } from "@dub/prisma/client";
+import { capitalize, STRIPE_INTEGRATION_ID } from "@dub/utils";
 import { waitUntil } from "@vercel/functions";
 import { NextResponse } from "next/server";
 import * as z from "zod/v4";
@@ -29,6 +30,16 @@ export const PATCH = withWorkspace(
       throw new DubApiError({
         code: "forbidden",
         message: "You are not authorized to update the Stripe integration.",
+      });
+    }
+
+    if (
+      stripeMode === "live" &&
+      workspace.environment !== WorkspaceEnvironment.production
+    ) {
+      throw new DubApiError({
+        code: "bad_request",
+        message: `Live Stripe mode cannot be used in ${capitalize(workspace.environment)} workspaces.`,
       });
     }
 
