@@ -23,7 +23,11 @@ export const forceWithdrawalAction = authPartnerActionClient.action(
       );
     }
 
-    if (!["connect", "stablecoin"].includes(partner.defaultPayoutMethod)) {
+    if (
+      !["connect", "stablecoin", "tremendous"].includes(
+        partner.defaultPayoutMethod,
+      )
+    ) {
       throw new Error(
         "Invalid default payout method found. Please contact support to set one.",
       );
